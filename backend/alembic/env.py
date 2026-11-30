@@ -14,6 +14,7 @@ import backend.models.players  # noqa: F401,E402
 import backend.models.matches  # noqa: F401,E402
 import backend.models.conversations  # noqa: F401,E402
 import backend.models.messages  # noqa: F401,E402
+import backend.models.league  # noqa: F401,E402
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
