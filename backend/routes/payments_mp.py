@@ -6,6 +6,7 @@ import os
 
 import jwt
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..core import crypto
@@ -46,6 +47,9 @@ def callback(code: str, state: str, db: Session = Depends(get_db)):
     league.mp_user_id = str(token["user_id"])
     league.mp_access_token = crypto.encrypt(token["access_token"])
     db.commit()
+    front = os.getenv("FRONTEND_URL", "").rstrip("/")
+    if front:
+        return RedirectResponse(f"{front}/ligas/{league.id}?mp=ok", status_code=303)
     return {"connected": True, "league_id": league.id}
 
 

@@ -6,11 +6,12 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..core.auth import CurrentUser, get_current_user, get_db, require_role
 from ..models.league import (
-    STAGE_TYPES, League, LeagueMember, Registration, Stage, Team, Tournament,
+    STAGE_TYPES, League, LeagueMember, Profile, Registration, Stage, Team, Tournament,
 )
 
 router = APIRouter(tags=["leagues"])
@@ -59,6 +60,7 @@ def my_leagues(user: CurrentUser = Depends(get_current_user), db: Session = Depe
 class TeamCreate(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     delegate_id: str | None = None
+    delegate_email: str | None = None
 
 
 class TeamOut(BaseModel):
@@ -75,12 +77,17 @@ def create_team(league_id: int, payload: TeamCreate, user: CurrentUser = Depends
     require_role(db, league_id, user, ["organizer"])
     if db.query(Team).filter(Team.league_id == league_id, Team.name == payload.name).first():
         raise HTTPException(status_code=409, detail="Ya existe un equipo con ese nombre")
-    team = Team(league_id=league_id, name=payload.name, delegate_id=payload.delegate_id)
+    delegate_id = payload.delegate_id
+    if not delegate_id and payload.delegate_email:
+        profile = db.query(Profile).filter(func.lower(Profile.email) == payload.delegate_email.strip().lower()).first()
+        if not profile:
+            raise HTTPException(status_code=404, detail="Ese email todavía no se registró en TuLiga")
+        delegate_id = profile.id
+    team = Team(league_id=league_id, name=payload.name, delegate_id=delegate_id)
     db.add(team)
     db.flush()
-    if payload.delegate_id:
-        db.add(LeagueMember(league_id=league_id, user_id=payload.delegate_id, role="delegate",
-                            team_id=team.id))
+    if delegate_id:
+        db.add(LeagueMember(league_id=league_id, user_id=delegate_id, role="delegate", team_id=team.id))
     db.commit()
     db.refresh(team)
     return team
