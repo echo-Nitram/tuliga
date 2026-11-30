@@ -8,7 +8,7 @@ from alembic.config import Config
 from fastapi import FastAPI
 
 from backend.models import engine
-from backend.routes import fields, messages, referees, ranking, stats, tournaments
+from backend.routes import fields, leagues, messages, referees, ranking, stats, tournaments
 from backend.services.api_football import fetch_leagues
 
 
@@ -26,6 +26,7 @@ app = FastAPI()
 
 # Include existing routers
 app.include_router(fields.router)
+app.include_router(leagues.router)
 app.include_router(messages.router)
 app.include_router(referees.router)
 app.include_router(ranking.router)
