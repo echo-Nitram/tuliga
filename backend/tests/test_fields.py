@@ -48,4 +48,3 @@ def test_booking_conflict_validation(client):
     }
     res = client.post(f"/fields/{field['id']}/bookings", json=overlapping_payload)
     assert res.status_code == 400
-

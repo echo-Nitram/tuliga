@@ -103,4 +103,3 @@ def book_field(
 def list_bookings(db: Session = Depends(get_db)) -> List[BookingOut]:
     bookings = db.query(BookingModel).all()
     return [BookingOut.model_validate(b) for b in bookings]
-

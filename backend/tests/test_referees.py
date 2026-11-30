@@ -50,4 +50,3 @@ def test_schedule_with_availability(client):
     assert persisted.referee_id == rid
     assert persisted.date.isoformat() == avail_date
     db.close()
-

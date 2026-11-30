@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date as Date
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Column, Date as SA_Date, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
@@ -60,8 +60,7 @@ class MatchSchema(BaseModel):
     date: Date
     referee_id: int | None = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RefereeSchema(BaseModel):
@@ -71,8 +70,7 @@ class RefereeSchema(BaseModel):
     name: str
     level: str
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AvailabilitySchema(BaseModel):
@@ -81,8 +79,7 @@ class AvailabilitySchema(BaseModel):
     referee_id: int
     date: Date
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 __all__ = [
@@ -93,4 +90,3 @@ __all__ = [
     "RefereeSchema",
     "AvailabilitySchema",
 ]
-
