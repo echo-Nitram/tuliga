@@ -67,7 +67,7 @@ def connect_league(client, monkeypatch, lid):
     monkeypatch.setattr(mp, "exchange_code", lambda code: {"user_id": 987, "access_token": "APP_USR-secret-token"})
     url = client.get(f"/leagues/{lid}/mercadopago/connect", headers=h(ORG)).json()["url"]
     state = url.split("state=")[1].split("&")[0]
-    return client.get("/mercadopago/callback", params={"code": "c0de", "state": state})
+    return client.get("/mercadopago/callback", params={"code": "c0de", "state": state}, follow_redirects=False)
 
 
 def test_connect_requires_organizer_and_stores_encrypted_token(client, scenario, monkeypatch):
@@ -77,7 +77,8 @@ def test_connect_requires_organizer_and_stores_encrypted_token(client, scenario,
     lid, _ = scenario
     assert client.get(f"/leagues/{lid}/mercadopago/connect", headers=h(DEL)).status_code == 403
     assert client.get("/mercadopago/callback", params={"code": "x", "state": "forjado"}).status_code == 400
-    assert connect_league(client, monkeypatch, lid).json()["connected"] is True
+    r = connect_league(client, monkeypatch, lid)
+    assert r.status_code == 303 and r.headers["location"] == f"https://app.example/ligas/{lid}?mp=ok"
     with SessionLocal() as db:
         league = db.get(League, lid)
         assert league.mp_user_id == "987"

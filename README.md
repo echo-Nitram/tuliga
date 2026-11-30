@@ -107,8 +107,8 @@ TuLiga es una solución integral que permite organizar torneos, gestionar equipo
    cp .env.example .env
    # Edita .env con tus configuraciones
    
-   python setup_db.py --seed  # Incluye datos de prueba
-   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+   # Desde la raíz del repo (las migraciones corren al iniciar):
+   cd .. && uvicorn backend.app.main:app --reload --port 8000
    ```
 
 2. **Frontend:**
@@ -116,7 +116,7 @@ TuLiga es una solución integral que permite organizar torneos, gestionar equipo
    cd frontend
    npm install
    cp .env.example .env.local
-   # Edita .env.local si es necesario
+   # Completá NEXT_PUBLIC_API_URL y las claves públicas de Supabase
    npm run dev
    ```
 
@@ -184,26 +184,20 @@ docker-compose -f docker-compose.prod.yml up -d
 ## 🛣️ Roadmap
 
 ### ✅ Completado
-- [x] Arquitectura full-stack completa
-- [x] Sistema de autenticación con roles
-- [x] Gestión de equipos y jugadores
-- [x] Creación y gestión de torneos
-- [x] Sistema de pagos con MercadoPago
-- [x] Estadísticas básicas por jugador
-- [x] Docker y testing automatizado
+- [x] Multi-liga con roles (organizador, delegado, árbitro, jugador) y auth con Supabase (JWT)
+- [x] Torneos con etapas configurables: liga (ida y vuelta), grupos y eliminación directa
+- [x] Generador de fixtures, carga de resultados y tabla de posiciones con desempates configurables
+- [x] Inscripciones con cobro por MercadoPago Marketplace (cada liga cobra en su cuenta, comisión para TuLiga)
+- [x] Frontend Next.js: login, ligas, panel de organizador, vista de delegado y tabla
+- [x] CI/CD (flake8, pytest, typecheck, jest y build) y Docker
 
-### 🔄 En Desarrollo
-- [ ] **Integración API-Football.com** - Datos externos de ligas profesionales
-- [ ] **Generador automático de fixtures** - Algoritmos optimizados
-- [ ] **Dashboard estadísticas avanzadas** - Gráficos y métricas
-- [x] **CI/CD Pipeline** - GitHub Actions
-
-### 📋 Próximas Funcionalidades
-- [ ] **Sistema de comunicaciones** interno entre equipos
-- [ ] **Módulo de árbitros completo** con disponibilidad
-- [ ] **App móvil** PWA o React Native
-- [ ] **Marketplace de canchas** para alquileres
-- [ ] **Sistema de ranking** nacional uruguayo
+### 🔄 Próximo
+- [ ] Probar MercadoPago con credenciales reales de prueba
+- [ ] Migrar el flujo viejo de reservas de canchas al cobro nuevo
+- [ ] Vista pública de tabla y fixture (sin login) y compartir por WhatsApp
+- [ ] Planteles y jugadores por equipo, goleadores y estadísticas
+- [ ] Notificaciones (email / WhatsApp) y comunicaciones entre equipos
+- [ ] Disponibilidad de árbitros y asignación automática
 
 ## 🤝 Contribuciones
 
