@@ -112,6 +112,7 @@ class Payment(Base):
     registration_id = Column(Integer, ForeignKey("registrations.id", ondelete="CASCADE"), nullable=False)
     provider = Column(String, nullable=False, default="mercadopago")
     provider_payment_id = Column(String, nullable=True, unique=True)
+    preference_id = Column(String, nullable=True)
     amount = Column(Float, nullable=False)
     fee = Column(Float, nullable=False, default=0.0)
     status = Column(String, nullable=False, default="pending")
@@ -131,4 +132,8 @@ class Fixture(Base):
     referee_id = Column(String(36), ForeignKey("profiles.id"), nullable=True)
     home_goals = Column(Integer, nullable=True)
     away_goals = Column(Integer, nullable=True)
-    status = Column(String, nullable=False, default="scheduled")
+    status = Column(String, nullable=False, default="scheduled")  # scheduled|finished
+    group_name = Column(String, nullable=True)
+    slot = Column(Integer, nullable=True)  # posición dentro de la ronda (eliminación)
+    home_pens = Column(Integer, nullable=True)
+    away_pens = Column(Integer, nullable=True)
