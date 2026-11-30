@@ -1,7 +1,7 @@
 """Routes for referee CRUD and match planning."""
 from __future__ import annotations
 
-from datetime import date
+import datetime as dt
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -81,7 +81,7 @@ def delete_referee(referee_id: int, db: Session = Depends(get_db)) -> dict:
 
 
 class AvailabilityRequest(BaseModel):
-    date: date
+    date: dt.date
 
 
 @router.post("/{referee_id}/availability", response_model=AvailabilitySchema)
@@ -111,7 +111,7 @@ def list_availability(referee_id: int, db: Session = Depends(get_db)) -> List[Av
 class MatchCreate(BaseModel):
     home: str
     away: str
-    date: date
+    date: dt.date
 
 
 @router.post("/schedule", response_model=List[MatchSchema])

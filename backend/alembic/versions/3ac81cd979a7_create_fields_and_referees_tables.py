@@ -1,7 +1,7 @@
 """create fields and referees tables
 
 Revision ID: 3ac81cd979a7
-Revises: 
+Revises:
 Create Date: 2025-09-02 14:53:36.116507
 
 """

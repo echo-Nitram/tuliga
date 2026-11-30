@@ -35,4 +35,3 @@ class Booking(Base):
     payment_id = Column(String, nullable=True)
 
     field = relationship("Field", back_populates="bookings")
-

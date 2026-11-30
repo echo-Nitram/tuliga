@@ -6,14 +6,14 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
-sys.path.append(str(Path(__file__).resolve().parents[1]))
-from models import Base, DATABASE_URL
-import models.fields  # noqa: F401
-import models.referees  # noqa: F401
-import models.players  # noqa: F401
-import models.matches  # noqa: F401
-import models.conversations  # noqa: F401
-import models.messages  # noqa: F401
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+from backend.models import Base, DATABASE_URL  # noqa: E402
+import backend.models.fields  # noqa: F401,E402
+import backend.models.referees  # noqa: F401,E402
+import backend.models.players  # noqa: F401,E402
+import backend.models.matches  # noqa: F401,E402
+import backend.models.conversations  # noqa: F401,E402
+import backend.models.messages  # noqa: F401,E402
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -64,6 +64,15 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    # Si el llamador pasa una conexión (p. ej. SQLite en memoria en tests),
+    # se reutiliza para migrar la misma base que usa la aplicación.
+    existing = config.attributes.get("connection")
+    if existing is not None:
+        context.configure(connection=existing, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

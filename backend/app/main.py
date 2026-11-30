@@ -7,6 +7,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 
+from backend.models import engine
 from backend.routes import fields, messages, referees, ranking, stats, tournaments
 from backend.services.api_football import fetch_leagues
 
@@ -14,7 +15,9 @@ from backend.services.api_football import fetch_leagues
 def run_migrations() -> None:
     """Apply database migrations at application startup."""
     cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
-    command.upgrade(cfg, "head")
+    with engine.begin() as connection:
+        cfg.attributes["connection"] = connection
+        command.upgrade(cfg, "head")
 
 
 run_migrations()

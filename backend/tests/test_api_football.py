@@ -35,4 +35,3 @@ def test_missing_api_key(monkeypatch):
 
     with pytest.raises(RuntimeError):
         api_football.fetch_leagues()
-
